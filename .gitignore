@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# React Native
+.gradle
+.m2repository
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+web-build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Build
+build/
+dist/
+.build/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Models (large files)
+src/models/tflite/*.tflite
+src/models/tflite/*.pb
+
+# Logs
+logs/
+*.log
+
+# Temporary
+tmp/
+temp/
