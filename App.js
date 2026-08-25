@@ -1,66 +1,98 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   SafeAreaView,
   StatusBar,
-  KeyboardAvoidingView,
-  Platform,
+  Alert,
 } from 'react-native';
 import MatrixUI from './src/components/MatrixUI';
 import ChatInterface from './src/components/ChatInterface';
+import VoiceButton from './src/components/VoiceButton';
 import { theme } from './src/styles/theme';
 
 export default function App() {
   const [messages, setMessages] = useState([
     {
       id: 1,
-      text: "Hello! I'm A.U.R.A BUDDY, your AI companion. How can I help you today? 🤖",
+      text: 'Greetings! I am A.U.R.A, your AI companion. How can I assist you today?',
       sender: 'ai',
       timestamp: new Date(),
     },
   ]);
   const [loading, setLoading] = useState(false);
+  const messageIdRef = useRef(2);
 
-  const handleSendMessage = async (message) => {
+  const handleSendMessage = async (text) => {
     // Add user message
     const userMessage = {
-      id: messages.length + 1,
-      text: message,
+      id: messageIdRef.current++,
+      text,
       sender: 'user',
       timestamp: new Date(),
     };
-    setMessages([...messages, userMessage]);
+    setMessages((prev) => [...prev, userMessage]);
     setLoading(true);
 
-    // Simulate AI response (will be replaced with actual AI backend)
-    setTimeout(() => {
-      const aiResponse = {
-        id: messages.length + 2,
-        text: `I received your message: "${message}". I'm processing your request... 🤔`,
+    // Simulate AI response delay
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+
+      // Simulate AI response
+      const aiResponses = [
+        `That's an interesting thought! Let me analyze: "${text}". I find this quite fascinating from multiple perspectives.`,
+        `I understand your point about "${text}". In my analysis, there are several key factors to consider here.`,
+        `Excellent question! Regarding "${text}", I believe the most comprehensive approach would be to examine it from various angles.`,
+        `That's a great topic! "${text}" reminds me of several important concepts I should elaborate on.`,
+      ];
+
+      const randomResponse =
+        aiResponses[Math.floor(Math.random() * aiResponses.length)];
+
+      const aiMessage = {
+        id: messageIdRef.current++,
+        text: randomResponse,
         sender: 'ai',
         timestamp: new Date(),
       };
-      setMessages((prev) => [...prev, aiResponse]);
+      setMessages((prev) => [...prev, aiMessage]);
+    } catch (error) {
+      console.error('Error sending message:', error);
+      Alert.alert('Error', 'Failed to send message. Please try again.');
+    } finally {
       setLoading(false);
-    }, 1500);
+    }
+  };
+
+  const handleVoiceInput = (voiceText) => {
+    handleSendMessage(voiceText);
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={theme.colors.background} />
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.keyboardAvoid}
-      >
-        <MatrixUI />
-        <View style={styles.header}>
-          <Text style={styles.title}>A.U.R.A BUDDY</Text>
-          <Text style={styles.subtitle}>Your AI Companion</Text>
-        </View>
-        <ChatInterface messages={messages} onSendMessage={handleSendMessage} loading={loading} />
-      </KeyboardAvoidingView>
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor={theme.colors.background}
+      />
+
+      {/* Matrix Background Effect */}
+      <MatrixUI />
+
+      {/* Main Content */}
+      <View style={styles.content}>
+        {/* Chat Interface */}
+        <ChatInterface
+          messages={messages}
+          onSendMessage={handleSendMessage}
+          loading={loading}
+        />
+
+        {/* Voice Button */}
+        <VoiceButton
+          onVoiceInput={handleVoiceInput}
+          disabled={loading}
+        />
+      </View>
     </SafeAreaView>
   );
 }
@@ -70,25 +102,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.background,
   },
-  keyboardAvoid: {
+  content: {
     flex: 1,
-  },
-  header: {
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    backgroundColor: 'rgba(0, 255, 0, 0.05)',
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.primary,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: theme.colors.primary,
-    letterSpacing: 2,
-  },
-  subtitle: {
-    fontSize: 12,
-    color: theme.colors.accent,
-    marginTop: 4,
+    zIndex: 1,
   },
 });
